@@ -1,0 +1,12 @@
+# 保持所有 JSON 元数据、Markdown 文档及角色共享语音链接索引使用 LF 换行，防止 Windows CRLF 污染
+* text=auto eol=lf
+*.json text eol=lf
+*.md text eol=lf
+**/audio text eol=lf
+
+# 已压缩二进制资源禁用 Git delta 差分计算，大幅提升提交、推送与克隆速度（单文件均 < 4 MB，无需启用 Git LFS）
+*.png binary -delta
+*.PNG binary -delta
+*.flac binary -delta
+*.FLAC binary -delta
+*.nkm binary -delta
