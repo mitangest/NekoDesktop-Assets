@@ -1,124 +1,112 @@
-# NekoDesktop-Assets（外置资源私有仓库）
+# NekoDesktop-Assets（v0.9.0 外置资源私有仓库）
 
-本仓库为 **NekoDesktop**（Windows 11 + Vulkan 1.4 定制版动态壁纸）的**独立外置资源仓库**，集中管理全部角色模型、纹理图集、交互会话配置、压缩语音包与静态/分时段动态背景。
+本仓库为 **NekoDesktop v0.9.0**（Windows 11 + Vulkan 1.4 定制版动态壁纸）的**独立外置资源仓库**，按大类（如 `nekopara` 及后续自定义模型分类）集中管理角色模型、硬件 `BC7` 块压缩图集、交互会话配置、压缩语音包与静态/分时段动态背景。
 
-通过将大体积素材与主程序源码分仓托管：
-- 修改引擎代码无需重传 `800 MB` 资源，新增或更新角色/背景也无需重新编译 `NekoMote.exe`；
-- 本仓库直接位于实际运行目录 `D:\MFiles\NekoDesktop\assets`，本地增删资源实机验证无误后即可直接 `git push` 同步至云端。
-
----
-
-## 1. 当前资源规模与 Git 存储说明
-
-- **角色分组（8 组 / 共 195 套服装变体）**：
-  - `chocola`（巧克力，36 套）、`vanilla`（香草，37 套）、`coconut`（椰子，32 套）、`azuki`（红豆，26 套）、`maple`（枫，24 套）、`cinnamon`（桂，24 套）、`fraise`（草莓，12 套）、`milk`（牛奶，4 套）
-- **角色语音**：`270` 条 `.flac` 压缩语音（存放于各角色分组 `audio/` 下，各服装变体通过 `audio` 相对路径链接文件共享，避免重复占用空间）
-- **背景图库**：`16` 张静态背景（`.png`）+ `35` 组分时段动态背景（`backgrounds/dynamic/`）
-- **体积与 LFS 策略**：
-  - 仓库总计约 **`800.55 MB`**，最大单文件仅 **`3.90 MB`**（远低于 GitHub 普通仓库单文件 `100 MB` 限制）。
-  - **刻意不使用 Git LFS**（避免触发 GitHub 免费私有库每月仅 `1 GB` 的 LFS 流量配额限制），而是通过 `.gitattributes` 为 `.png` / `.flac` / `.nkm` 配置 `binary -delta`，禁用无意义的二次差分压缩以最大化推送与克隆速度。
+> [!IMPORTANT]
+> **版本绑定防呆机制**：本资源库 `names.json` 声明 `"assets_version": "0.9.0"`，必须与 `NekoMote.exe`（`v0.9.0`）保持版本号一致。若程序与资源包版本不匹配，`NekoMote.exe` 启动时会明确告警拦截，防止误用错版资源。
 
 ---
 
-## 2. 目录结构与文件规范
+## 1. 当前资源规模与存储特性（v0.9.0）
+
+- **内置大类 `nekopara`**：
+  - **角色（8 组 / 共 195 套服装变体）**：`chocola`（36 套）、`vanilla`（37 套）、`coconut`（32 套）、`azuki`（26 套）、`maple`（24 套）、`cinnamon`（24 套）、`fraise`（12 套）、`milk`（4 套）
+  - **共享语音**：`270` 条 `.flac` 压缩语音（存放于各角色分组 `audio/` 下，服装目录通过 `audio` 相对路径文本链接共享）
+  - **背景图库**：`16` 张静态背景（`.bc7`）+ `35` 组分时段动态背景（`backgrounds/nekopara/dynamic/`）
+- **硬件 `BC7` 块压缩（`NKBC7` 容器）**：
+  - 全部 323 张角色图集与背景贴图均已转换为 4×4 紧凑裁剪 + Alpha 占用网格预烘焙 + `zlib` 封装的 `.bc7` 硬件块压缩纹理（`VK_FORMAT_BC7_UNORM_BLOCK`，同时也向下兼容放入 `.png`）。
+  - 仓库总磁盘体积由 `800.55 MB` 降至约 **`538 MB`**（贴图部分 `764.9 MB -> 501.9 MB`），GPU 纹理总显存与采样带宽占用下降 **`81.2%`**（`6962 MB -> 1311 MB`）。
+  - 单文件均远低于 GitHub `100 MB` 限制，无需启用 Git LFS，配合 `.gitattributes` `binary -delta` 实现高速推送与克隆。
+
+---
+
+## 2. 目录结构与大类配置规范（v2 Schema）
 
 ```text
 assets/
+├── names.json                              # 根级中文名与版本防呆配置（version: 2, assets_version: "0.9.0"）
 ├── icons/
 │   └── toggle.png                          # 浮动控制按钮与系统托盘图标 (RGBA PNG)
 │
 ├── characters/
-│   ├── characters.json                     # 全局角色中文显示名称字典（可选）
-│   └── <角色分组ID>/                        # chocola / vanilla / azuki / coconut / maple / cinnamon / milk / fraise
-│       ├── audio/                          # 角色分组共享语音目录（如 main/*.flac）
-│       └── <服装变体ID>/                    # 各套服装目录（目录名不可为 audio）
-│           ├── model.nkm                   # 必需：二进制模型容器（网格、变形器与时间轴）
-│           ├── session.nks.json            # 必需：交互会话配置（待机动作、视线、触摸区与语音反应）
-│           ├── meta.json                   # 可选：中文显示名 display_name、底部基准 cutoff_y、排序 order、隐藏 hidden
-│           ├── audio                       # 指向分组共享语音目录的相对路径文本链接（如 ../audio/main）
-│           └── textures/                   # 模型引用的 RGBA PNG 图集纹理
-│               └── 0.png
+│   └── <大类ID>/                            # 如 nekopara，或后续新增的 custom / 其他作品大类
+│       ├── names.json                      # 可选：大类独立局部名称配置（方便模块化拖入新包）
+│       ├── <角色ID>/                        # 多服装角色目录（如 chocola / vanilla）
+│       │   ├── audio/                      # 角色共享语音目录（*.flac）
+│       │   └── <服装变体ID>/                # 具体服装目录
+│       │       ├── model.nkm               # 必需：二进制模型容器
+│       │       ├── session.nks.json        # 必需：交互会话配置
+│       │       ├── meta.json               # 可选：cutoff_y、display_name、order、hidden
+│       │       ├── audio                   # 指向 ../audio/main 的相对路径文本链接
+│       │       └── textures/
+│       │           └── 0.bc7               # 硬件 BC7 压缩图集（亦兼容 0.png）
+│       │
+│       └── <单套模型ID>/                    # 亦支持无多套服装的单层自制模型直接放在大类目录下！
+│           ├── model.nkm
+│           ├── session.nks.json
+│           ├── meta.json
+│           └── textures/0.bc7
 │
 └── backgrounds/
-    ├── background.json                     # 静态背景中文显示名称字典
-    ├── *.png                               # 静态背景图
-    └── dynamic/                            # 按系统时间自动切换的分时段动态背景
-        ├── background.json                 # 动态背景组中文显示名称字典
-        └── <动态背景组ID>/
-            ├── meta.json                   # 时段配置（phases: [{ "start": "HH:MM", "file": "*.png" }]）
-            └── *.png
+    └── <大类ID>/                            # 如 nekopara，支持与任意大类的角色跨分类自由混搭
+        ├── *.bc7                           # 静态背景（亦兼容 *.png）
+        └── dynamic/
+            └── <动态背景组ID>/
+                ├── config.json             # 时段配置（phases: [{ "start": "HH:MM", "image": "*.bc7" }]）
+                └── *.bc7
 ```
 
-### 元数据快速示例
+### `assets/names.json` 配置示例
 
-- **角色变体 `meta.json`**：
-  ```json
-  {
-    "display_name": "女仆装",
-    "cutoff_y": 420.0,
-    "order": 10,
-    "hidden": false
+```json
+{
+  "version": 2,
+  "assets_version": "0.9.0",
+  "categories": {
+    "nekopara": {
+      "title": "nekopara",
+      "character_groups": {
+        "chocola": "巧克力",
+        "vanilla": "香草"
+      },
+      "characters": {
+        "chocola/maid": "女仆·原版",
+        "vanilla/pajama": "睡衣·原版"
+      },
+      "backgrounds": {
+        "BG_07A": "八景岛水族馆广场"
+      },
+      "dynamic_backgrounds": {
+        "BG_01": "La Soleil 初版正门"
+      }
+    },
+    "custom": {
+      "title": "自制模型",
+      "characters": {
+        "my_avatar": "看板娘一号"
+      }
+    }
   }
-  ```
-- **静态背景字典 `backgrounds/background.json`**：
-  ```json
-  {
-    "bakery_front.png": "蛋糕店正门"
-  }
-  ```
-- **动态背景时段 `backgrounds/dynamic/<组名>/meta.json`**：
-  ```json
-  {
-    "phases": [
-      { "start": "06:00", "file": "morning.png" },
-      { "start": "16:30", "file": "sunset.png" },
-      { "start": "19:00", "file": "night.png" }
-    ]
-  }
-  ```
+}
+```
 
 ---
 
-## 3. GitHub 私有仓库上传与日常同步指南
+## 3. 新建自定义 E-mote 模型一键导入指南
 
-### 首次上传至 GitHub 私有仓库
-
-1. 在 GitHub 网页端创建一个**空**的 **Private（私有）** 仓库（例如命名为 `NekoDesktop-Assets`，不要勾选初始化 `README` 或 `.gitignore`）。
-2. 由于首次推送约 `800 MB` 数据，本仓库已预设 `http.postBuffer = 524288000`；在 `D:\MFiles\NekoDesktop\assets` 下直接执行：
+使用编译产物中的 `nekomote_import.exe` 可将 E-mote 编辑器或 `FreeMote`（`PsbDecompile`）导出的 `<model.json>` + `<model.resx.json>` 一键编译为 `.nkm` + `.bc7` + 自动推导 `cutoff_y` + 初始 `session.nks.json` 并自动注册进 `assets/names.json`：
 
 ```powershell
-cd D:\MFiles\NekoDesktop\assets
-git remote add origin https://github.com/<你的用户名>/<资源私有仓库名>.git
-git push -u origin main
+nekomote_import.exe path\to\model.json path\to\model.resx.json `
+  --assets D:\MFiles\NekoDesktop\assets `
+  --category custom --category-title "自制模型" `
+  --character my_avatar --display-name "看板娘一号"
 ```
 
-> [!TIP]
-> 若使用代理或网络波动导致首次大体积 HTTPS 推送中断，建议优先配置 SSH 密钥并使用 SSH 地址（`git@github.com:<你的用户名>/<资源私有仓库名>.git`）进行推送，稳定性显著优于 HTTPS。
-
-### 日常新增或更新资源后同步到云端
-
-在 `D:\MFiles\NekoDesktop\assets` 中放入新背景或新角色、重启 `NekoMote.exe` 确认显示正常后：
-
-```powershell
-cd D:\MFiles\NekoDesktop\assets
-git status
-git add -A
-git commit -m "feat: 新增背景与角色服装资源"
-git push
-```
-
-### 在新电脑上一键部署运行环境
-
-在新电脑将 `NekoMote.exe` 放入目标目录（如 `D:\MFiles\NekoDesktop\NekoMote.exe`）后，直接将本仓库克隆为同级 `assets` 文件夹即可一键启动（加 `--depth 1` 可仅拉取最新版本，节省下载体积）：
-
-```powershell
-git clone --depth 1 https://github.com/<你的用户名>/<资源私有仓库名>.git D:\MFiles\NekoDesktop\assets
-```
-
-后续在其他设备拉取最新资源只需在 `assets` 目录执行 `git pull`。
+（若同一个自制角色包含多套服装，追加 `--character-title "看板娘" --variant maid --display-name "女仆装"` 即可自动生成三级折叠结构。）
 
 ---
 
 ## 4. 版权与私有托管声明
 
-本仓库内的角色立绘、模型网格、背景图像与角色语音素材版权均归各自原作品权利人所有，**严格仅限个人私有仓库备份与自用**，请勿将仓库设为 Public 或对外公开分发。
+本仓库内的官方游戏角色立绘、模型网格、背景图像与角色语音素材版权均归各自原作品权利人所有，**严格仅限个人私有仓库备份与自用**，请勿设为 Public 或对外公开分发。

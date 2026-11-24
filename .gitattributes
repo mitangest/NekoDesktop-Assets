@@ -10,3 +10,5 @@
 *.flac binary -delta
 *.FLAC binary -delta
 *.nkm binary -delta
+*.bc7 binary -delta
+*.BC7 binary -delta
