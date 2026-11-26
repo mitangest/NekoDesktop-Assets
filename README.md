@@ -1,13 +1,15 @@
-# NekoDesktop-Assets（v0.9.0 外置资源私有仓库）
+# NekoDesktop-Assets（v0.9.x 外置资源私有仓库）
 
-本仓库为 **NekoDesktop v0.9.0**（Windows 11 + Vulkan 1.4 定制版动态壁纸）的**独立外置资源仓库**，按大类（如 `nekopara` 及后续自定义模型分类）集中管理角色模型、硬件 `BC7` 块压缩图集、交互会话配置、压缩语音包与静态/分时段动态背景。
+本仓库为 **NekoDesktop v0.9.x 系列**（Windows 11 + Vulkan 1.4 定制版动态壁纸）的**独立外置资源仓库**，按大类（如 `nekopara` 及后续自定义模型分类）集中管理角色模型、硬件 `BC7` 块压缩图集、交互会话配置、压缩语音包与静态/分时段动态背景。
 
 > [!IMPORTANT]
-> **版本绑定防呆机制**：本资源库 `names.json` 声明 `"assets_version": "0.9.0"`，必须与 `NekoMote.exe`（`v0.9.0`）保持版本号一致。若程序与资源包版本不匹配，`NekoMote.exe` 启动时会明确告警拦截，防止误用错版资源。
+> **版本绑定与映射规范**：
+> - 外置资源包版本号采用 **`v<主版本>.<次版本>.x`** 形式（如 `v0.9.x`、`v1.0.x`、`v1.2.x`），当前本资源库 `names.json` 声明 `"assets_version": "v0.9.x"`；
+> - 主程序版本号前两段与资源包版本对应，末段用于小改动或错误修复：例如 `v0.9.3`、`v0.9.55`、`v0.9.999` 的 `NekoMote.exe` 均可直接使用 `v0.9.x` 资源包，而 `v1.0.0`、`v1.0.11` 则对应 `v1.0.x` 资源包；若前两段版本不匹配，`NekoMote.exe` 启动时会明确告警拦截，防止误用错版资源。
 
 ---
 
-## 1. 当前资源规模与存储特性（v0.9.0）
+## 1. 当前资源规模与存储特性（v0.9.x）
 
 - **内置大类 `nekopara`**：
   - **角色（8 组 / 共 195 套服装变体）**：`chocola`（36 套）、`vanilla`（37 套）、`coconut`（32 套）、`azuki`（26 套）、`maple`（24 套）、`cinnamon`（24 套）、`fraise`（12 套）、`milk`（4 套）
@@ -24,7 +26,7 @@
 
 ```text
 assets/
-├── names.json                              # 根级中文名与版本防呆配置（version: 2, assets_version: "0.9.0"）
+├── names.json                              # 根级中文名与版本防呆配置（version: 2, assets_version: "v0.9.x"）
 ├── icons/
 │   └── toggle.png                          # 浮动控制按钮与系统托盘图标 (RGBA PNG)
 │
@@ -61,7 +63,7 @@ assets/
 ```json
 {
   "version": 2,
-  "assets_version": "0.9.0",
+  "assets_version": "v0.9.x",
   "categories": {
     "nekopara": {
       "title": "nekopara",
