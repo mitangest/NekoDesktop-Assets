@@ -10,4 +10,4 @@ Desktop.ini
 *.swp
 *~
 *-migration-report*.json
-config.json
+/config.json

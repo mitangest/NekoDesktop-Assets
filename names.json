@@ -1,6 +1,14 @@
 {
   "version": 2,
-  "assets_version": "v0.9.x",
+  "assets_version": "v0.10.x",
+  "dynamic_schedule": {
+    "transition_seconds": 1.8,
+    "phases": [
+      { "image": "A", "start": "06:00" },
+      { "image": "B", "start": "16:00" },
+      { "image": "C", "start": "18:00" }
+    ]
+  },
   "categories": {
     "nekopara": {
       "title": "nekopara",
